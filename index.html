@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordina il tuo Panettone Artigianale</title>
+  <style>
+    :root { --bg: #faf6f1; --card: #ffffff; --accent: #8b3a1a; --accent-dark: #6b2a10; --text: #2b211c; --muted: #6e5f56; --border: #e7ddd4; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 460px; background: var(--card); border-radius: 16px; padding: 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.07); border: 1px solid var(--border); }
+    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--accent); text-align: center; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
+    .product { display: flex; justify-content: space-between; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #fffdf9; }
+    .prod-info h3 { margin: 0 0 4px; font-size: 1.05rem; }
+    .prod-info small { color: var(--muted); display: block; }
+    .prod-price { font-weight: 700; color: var(--accent); margin-top: 4px; font-size: 1rem; }
+    .qty { display: flex; align-items: center; gap: 10px; }
+    .qty button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); background: #fff; color: var(--accent); font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+    .qty span { min-width: 22px; text-align: center; font-weight: 700; font-size: 1.1rem; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
+    input, textarea, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; background: #fff; }
+    .total-box { display: flex; justify-content: space-between; align-items: center; background: #f6ede4; padding: 14px 16px; border-radius: 12px; margin: 18px 0; font-size: 1.15rem; font-weight: 700; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: inline-block; }
+    .btn:hover { background: var(--accent-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-paypal { background: #0070ba; margin-top: 10px; }
+    .btn-copy { background: #3d342f; margin-top: 10px; }
+    .hidden { display: none; }
+    .summary-card { background: #f9f5f0; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; font-size: 0.95rem; line-height: 1.5; }
+    .iban-box { background: #fff; padding: 10px; border-radius: 8px; border: 1px dashed var(--accent); font-family: monospace; font-size: 0.95rem; word-break: break-all; margin: 8px 0; }
+    .ok-badge { text-align: center; font-size: 2.2rem; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- SCHERMATA ORDINE -->
+    <div id="orderView">
+      <h1>Panettone Artigianale</h1>
+      <p class="subtitle">Lievito madre vivo • Formato 750 g</p>
+
+      <div id="productsList"></div>
+
+      <div class="field">
+        <label for="nome">Nome e Cognome *</label>
+        <input type="text" id="nome" placeholder="Es. Marco Rossi" required>
+      </div>
+
+      <div class="field">
+        <label for="telefono">Telefono / WhatsApp</label>
+        <input type="tel" id="telefono" placeholder="Es. 333 1234567">
+      </div>
+
+      <div class="field">
+        <label for="pagamento">Come preferisci pagare? *</label>
+        <select id="pagamento">
+          <option value="PayPal">PayPal (Amici e Familiari)</option>
+          <option value="Bonifico">Bonifico Bancario</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="note">Note (es. giorno di ritiro)</label>
+        <textarea id="note" rows="2" placeholder="Facoltativo"></textarea>
+      </div>
+
+      <div class="total-box">
+        <span>Totale ordine</span>
+        <span id="totaleDisplay">0 €</span>
+      </div>
+
+      <button class="btn" id="submitBtn" onclick="inviaOrdine()">Conferma Ordine</button>
+    </div>
+
+    <!-- SCHERMATA CONFERMA E PAGAMENTO -->
+    <div id="confirmView" class="hidden">
+      <div class="ok-badge">✅</div>
+      <h1>Ordine Registrato!</h1>
+      <p class="subtitle">Grazie! Ecco i dettagli per completare il pagamento.</p>
+
+      <div class="summary-card" id="recapText"></div>
+
+      <div id="paypalSection" class="hidden">
+        <p style="font-size:0.9rem; color:var(--muted); margin:0 0 8px;">
+          Clicca qui sotto per aprire PayPal con l'importo già impostato (scegli <strong>Amici e familiari</strong>):
+        </p>
+        <a id="paypalLink" class="btn btn-paypal" target="_blank">Paga ora con PayPal</a>
+      </div>
+
+      <div id="bonificoSection" class="hidden">
+        <div class="summary-card" style="background:#fff;">
+          <strong>Intestatario:</strong> <span id="ibanOwner"></span><br>
+          <strong>Importo:</strong> <span id="ibanAmount"></span><br>
+          <strong>Causale:</strong> <span id="ibanReason"></span><br>
+          <strong>IBAN:</strong>
+          <div class="iban-box" id="ibanCode"></div>
+          <button class="btn btn-copy" onclick="copiaIban()">Copia IBAN</button>
+        </div>
+      </div>
+
+      <button class="btn" style="background:#eee; color:#333; margin-top:14px;" onclick="location.reload()">Fai un altro ordine</button>
+    </div>
+  </div>
+
+  <script>
+    // ========= PERSONALIZZA SOLO QUI =========
+    const CONFIG = {
+      scriptUrl: "INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT",
+      paypalUser: "TUO_NOME_PAYPAL", // es. "massimilianosalzano" (senza https://paypal.me/)
+      iban: "IT00X0000000000000000000000",
+      intestatario: "Tuo Nome Cognome",
+      prodotti: [
+        { id: "classico750", nome: "Panettone Classico", desc: "750 g • Uvetta e canditi", prezzo: 24 }
+        // In futuro aggiungi altri gusti qui sotto con una semplice riga:
+        // { id: "cioccolato750", nome: "Panettone al Cioccolato", desc: "750 g • Cioccolato fondente", prezzo: 26 }
+      ]
+    };
+    // =========================================
+
+    const qtyMap = {};
+    CONFIG.prodotti.forEach(p => qtyMap[p.id] = 1); // Parte già da 1 pezzo
+
+    function renderProdotti() {
+      const box = document.getElementById("productsList");
+      box.innerHTML = CONFIG.prodotti.map(p => `
+        <div class="product">
+          <div class="prod-info">
+            <h3>${p.nome}</h3>
+            <small>${p.desc}</small>
+            <div class="prod-price">${p.prezzo} €</div>
+          </div>
+          <div class="qty">
+            <button type="button" onclick="cambiaQty('${p.id}', -1)">−</button>
+            <span id="qty-${p.id}">${qtyMap[p.id]}</span>
+            <button type="button" onclick="cambiaQty('${p.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
+      aggiornaTotale();
+    }
+
+    function cambiaQty(id, delta) {
+      qtyMap[id] = Math.max(0, (qtyMap[id] || 0) + delta);
+      document.getElementById(`qty-${id}`).textContent = qtyMap[id];
+      aggiornaTotale();
+    }
+
+    function calcolaTotale() {
+      let tot = 0, qTot = 0, lista = [];
+      CONFIG.prodotti.forEach(p => {
+        const q = qtyMap[p.id] || 0;
+        if (q > 0) {
+          tot += q * p.prezzo;
+          qTot += q;
+          lista.push(`${p.nome} x${q}`);
+        }
+      });
+      return { tot, qTot, testo: lista.join(", ") };
+    }
+
+    function aggiornaTotale() {
+      document.getElementById("totaleDisplay").textContent = calcolaTotale().tot + " €";
+    }
+
+    async function inviaOrdine() {
+      const nome = document.getElementById("nome").value.trim();
+      const telefono = document.getElementById("telefono").value.trim();
+      const pagamento = document.getElementById("pagamento").value;
+      const note = document.getElementById("note").value.trim();
+      const { tot, qTot, testo } = calcolaTotale();
+
+      if (!nome) return alert("Inserisci il tuo nome e cognome.");
+      if (qTot === 0) return alert("Seleziona almeno un panettone.");
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Invio in corso...";
+
+      const payload = { nome, telefono, prodotti: testo, quantitaTotale: qTot, totale: tot, pagamento, note };
+
+      try {
+        if (CONFIG.scriptUrl && !CONFIG.scriptUrl.includes("INCOLLA_QUI")) {
+          await fetch(CONFIG.scriptUrl, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify(payload)
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      mostraConferma(payload);
+    }
+
+    function mostraConferma(d) {
+      document.getElementById("orderView").classList.add("hidden");
+      document.getElementById("confirmView").classList.remove("hidden");
+
+      document.getElementById("recapText").innerHTML = `
+        <strong>Cliente:</strong> ${d.nome}<br>
+        <strong>Ordine:</strong> ${d.prodotti}<br>
+        <strong>Totale:</strong> ${d.totale} €
+      `;
+
+      if (d.pagamento === "PayPal") {
+        document.getElementById("paypalSection").classList.remove("hidden");
+        const link = `https://paypal.me/${CONFIG.paypalUser}/${d.totale}EUR`;
+        document.getElementById("paypalLink").href = link;
+        document.getElementById("paypalLink").textContent = `Paga ${d.totale} € con PayPal`;
+      } else {
+        document.getElementById("bonificoSection").classList.remove("hidden");
+        document.getElementById("ibanOwner").textContent = CONFIG.intestatario;
+        document.getElementById("ibanAmount").textContent = d.totale + " €";
+        document.getElementById("ibanReason").textContent = `Panettone - ${d.nome}`;
+        document.getElementById("ibanCode").textContent = CONFIG.iban;
+      }
+    }
+
+    function copiaIban() {
+      navigator.clipboard.writeText(CONFIG.iban);
+      alert("IBAN copiato!");
+    }
+
+    renderProdotti();
+  </script>
+</body>
+</html>
