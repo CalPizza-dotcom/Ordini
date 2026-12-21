@@ -3,44 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ordina il tuo Panettone Artigianale</title>
+  <title>Ordina la tua Colomba Artigianale</title>
   <style>
-    :root { --bg: #faf6f1; --card: #ffffff; --accent: #8b3a1a; --accent-dark: #6b2a10; --text: #2b211c; --muted: #6e5f56; --border: #e7ddd4; }
+    :root {
+      --bg: #faf6f0; --card: #ffffff; --accent: #9c4a1a; --accent-dark: #7a3710;
+      --soft: #f5ebe0; --text: #2c221e; --muted: #6e6058; --border: #e6dacd;
+      --warn-bg: #fff4e5; --warn-border: #e8b36b;
+    }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; display: flex; justify-content: center; }
-    .container { width: 100%; max-width: 460px; background: var(--card); border-radius: 16px; padding: 22px; box-shadow: 0 6px 24px rgba(0,0,0,0.07); border: 1px solid var(--border); }
-    h1 { margin: 0 0 6px; font-size: 1.45rem; color: var(--accent); text-align: center; }
-    .subtitle { text-align: center; color: var(--muted); font-size: 0.92rem; margin-bottom: 20px; }
-    .product { display: flex; justify-content: space-between; align-items: center; padding: 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; background: #fffdf9; }
+    .container { width: 100%; max-width: 470px; background: var(--card); border-radius: 18px; padding: 22px; box-shadow: 0 8px 28px rgba(0,0,0,0.06); border: 1px solid var(--border); }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: var(--accent); text-align: center; }
+    .subtitle { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 0 0 20px; }
+    .loading { text-align: center; padding: 28px 10px; color: var(--muted); font-size: 0.95rem; }
+    .product { padding: 14px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; background: #fffdf9; }
+    .prod-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .prod-info h3 { margin: 0 0 4px; font-size: 1.05rem; }
-    .prod-info small { color: var(--muted); display: block; }
-    .prod-price { font-weight: 700; color: var(--accent); margin-top: 4px; font-size: 1rem; }
-    .qty { display: flex; align-items: center; gap: 10px; }
-    .qty button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); background: #fff; color: var(--accent); font-size: 1.2rem; font-weight: bold; cursor: pointer; }
+    .prod-info small { color: var(--muted); display: block; line-height: 1.35; }
+    .prod-price { font-weight: 700; color: var(--accent); margin-top: 6px; font-size: 1.05rem; }
+    .qty { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    .qty button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--accent); background: #fff; color: var(--accent); font-size: 1.2rem; font-weight: 700; cursor: pointer; }
     .qty span { min-width: 22px; text-align: center; font-weight: 700; font-size: 1.1rem; }
+    .ingr-link { display: inline-block; margin-top: 10px; padding: 5px 10px; font-size: 0.82rem; font-weight: 600; color: var(--accent); background: var(--soft); border: none; border-radius: 8px; cursor: pointer; }
     .field { margin-bottom: 14px; }
     label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; }
     input, textarea, select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 1rem; background: #fff; }
-    .total-box { display: flex; justify-content: space-between; align-items: center; background: #f6ede4; padding: 14px 16px; border-radius: 12px; margin: 18px 0; font-size: 1.15rem; font-weight: 700; }
+    .total-box { display: flex; justify-content: space-between; align-items: center; background: var(--soft); padding: 14px 16px; border-radius: 12px; margin: 18px 0; font-size: 1.15rem; font-weight: 700; }
     .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; background: var(--accent); color: #fff; font-size: 1.05rem; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none; display: inline-block; }
     .btn:hover { background: var(--accent-dark); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-paypal { background: #0070ba; margin-top: 10px; }
     .btn-copy { background: #3d342f; margin-top: 10px; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
     .summary-card { background: #f9f5f0; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0; font-size: 0.95rem; line-height: 1.5; }
     .iban-box { background: #fff; padding: 10px; border-radius: 8px; border: 1px dashed var(--accent); font-family: monospace; font-size: 0.95rem; word-break: break-all; margin: 8px 0; }
     .ok-badge { text-align: center; font-size: 2.2rem; margin-bottom: 6px; }
+
+    /* FINESTRA ETICHETTA INGREDIENTI */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.52); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 999; }
+    .modal { width: 100%; max-width: 420px; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px; }
+    .modal-header h2 { margin: 0; font-size: 1.15rem; color: var(--accent); }
+    .modal-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); line-height: 1; }
+    .label-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    .ingr-text { font-size: 0.93rem; line-height: 1.5; margin: 0 0 14px; }
+    .allergen-box { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: 10px; padding: 11px 12px; font-size: 0.9rem; line-height: 1.45; }
   </style>
 </head>
 <body>
   <div class="container">
     <!-- SCHERMATA ORDINE -->
     <div id="orderView">
-      <h1>Panettone Artigianale</h1>
-      <p class="subtitle">Lievito madre vivo • Formato 750 g</p>
+      <h1>Colombe Artigianali</h1>
+      <p class="subtitle">Lievito madre vivo • Produzione di Pasqua</p>
 
-      <div id="productsList"></div>
+      <div id="productsList" class="loading">Caricamento gusti disponibili...</div>
 
       <div class="field">
         <label for="nome">Nome e Cognome *</label>
@@ -103,41 +120,105 @@
     </div>
   </div>
 
+  <!-- MODALE ETICHETTA INGREDIENTI -->
+  <div id="ingrModal" class="modal-backdrop hidden" onclick="chiudiEtichetta(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h2 id="modalTitle">Ingredienti</h2>
+        <button class="modal-close" onclick="chiudiEtichetta()">&times;</button>
+      </div>
+      <div class="label-title">Ingredienti</div>
+      <p class="ingr-text" id="modalIngr"></p>
+      <div id="modalAllergBox" class="allergen-box">
+        <div class="label-title" style="color:#8a4b08;">Allergeni</div>
+        <div id="modalAllerg"></div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ========= PERSONALIZZA SOLO QUI =========
     const CONFIG = {
       scriptUrl: "INCOLLA_QUI_URL_GOOGLE_APPS_SCRIPT",
-      paypalUser: "TUO_NOME_PAYPAL", // es. "massimilianosalzano" (senza https://paypal.me/)
+      paypalUser: "TUO_NOME_PAYPAL", // es. "massimilianosalzano"
       iban: "IT00X0000000000000000000000",
-      intestatario: "Tuo Nome Cognome",
-      prodotti: [
-        { id: "classico750", nome: "Panettone Classico", desc: "750 g • Uvetta e canditi", prezzo: 24 }
-        // In futuro aggiungi altri gusti qui sotto con una semplice riga:
-        // { id: "cioccolato750", nome: "Panettone al Cioccolato", desc: "750 g • Cioccolato fondente", prezzo: 26 }
-      ]
+      intestatario: "Tuo Nome Cognome"
     };
     // =========================================
 
+    let PRODOTTI = [];
     const qtyMap = {};
-    CONFIG.prodotti.forEach(p => qtyMap[p.id] = 1); // Parte già da 1 pezzo
+
+    async function caricaCatalogo() {
+      const box = document.getElementById("productsList");
+      if (!CONFIG.scriptUrl || CONFIG.scriptUrl.includes("INCOLLA_QUI")) {
+        box.innerHTML = "Inserisci il link di Apps Script in CONFIG per caricare i gusti dal foglio Google.";
+        return;
+      }
+
+      try {
+        const res = await fetch(CONFIG.scriptUrl);
+        const data = await res.json();
+        PRODOTTI = data.prodotti || [];
+
+        if (PRODOTTI.length === 0) {
+          box.innerHTML = "Al momento non ci sono colombe disponibili.";
+          return;
+        }
+
+        // Se c'è un solo gusto attivo parte da 1, altrimenti da 0
+        PRODOTTI.forEach(p => qtyMap[p.id] = PRODOTTI.length === 1 ? 1 : 0);
+        renderProdotti();
+      } catch (err) {
+        console.error(err);
+        box.innerHTML = "Impossibile caricare il catalogo. Riprova tra poco.";
+      }
+    }
 
     function renderProdotti() {
       const box = document.getElementById("productsList");
-      box.innerHTML = CONFIG.prodotti.map(p => `
+      box.classList.remove("loading");
+      box.innerHTML = PRODOTTI.map(p => `
         <div class="product">
-          <div class="prod-info">
-            <h3>${p.nome}</h3>
-            <small>${p.desc}</small>
-            <div class="prod-price">${p.prezzo} €</div>
+          <div class="prod-top">
+            <div class="prod-info">
+              <h3>${p.nome}</h3>
+              <small>${p.desc}</small>
+              <div class="prod-price">${p.prezzo} €</div>
+            </div>
+            <div class="qty">
+              <button type="button" onclick="cambiaQty('${p.id}', -1)">−</button>
+              <span id="qty-${p.id}">${qtyMap[p.id]}</span>
+              <button type="button" onclick="cambiaQty('${p.id}', 1)">+</button>
+            </div>
           </div>
-          <div class="qty">
-            <button type="button" onclick="cambiaQty('${p.id}', -1)">−</button>
-            <span id="qty-${p.id}">${qtyMap[p.id]}</span>
-            <button type="button" onclick="cambiaQty('${p.id}', 1)">+</button>
-          </div>
+          ${(p.ingredienti || p.allergeni) ? `
+            <button type="button" class="ingr-link" onclick="apriEtichetta('${p.id}')">
+              Ingredienti e allergeni
+            </button>
+          ` : ""}
         </div>
       `).join("");
       aggiornaTotale();
+    }
+
+    function apriEtichetta(id) {
+      const p = PRODOTTI.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("modalTitle").textContent = p.nome;
+      document.getElementById("modalIngr").textContent = p.ingredienti || "Non specificati.";
+      const allergBox = document.getElementById("modalAllergBox");
+      if (p.allergeni) {
+        allergBox.classList.remove("hidden");
+        document.getElementById("modalAllerg").textContent = p.allergeni;
+      } else {
+        allergBox.classList.add("hidden");
+      }
+      document.getElementById("ingrModal").classList.remove("hidden");
+    }
+
+    function chiudiEtichetta() {
+      document.getElementById("ingrModal").classList.add("hidden");
     }
 
     function cambiaQty(id, delta) {
@@ -148,7 +229,7 @@
 
     function calcolaTotale() {
       let tot = 0, qTot = 0, lista = [];
-      CONFIG.prodotti.forEach(p => {
+      PRODOTTI.forEach(p => {
         const q = qtyMap[p.id] || 0;
         if (q > 0) {
           tot += q * p.prezzo;
@@ -171,7 +252,7 @@
       const { tot, qTot, testo } = calcolaTotale();
 
       if (!nome) return alert("Inserisci il tuo nome e cognome.");
-      if (qTot === 0) return alert("Seleziona almeno un panettone.");
+      if (qTot === 0) return alert("Seleziona almeno una colomba.");
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
@@ -180,14 +261,12 @@
       const payload = { nome, telefono, prodotti: testo, quantitaTotale: qTot, totale: tot, pagamento, note };
 
       try {
-        if (CONFIG.scriptUrl && !CONFIG.scriptUrl.includes("INCOLLA_QUI")) {
-          await fetch(CONFIG.scriptUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify(payload)
-          });
-        }
+        await fetch(CONFIG.scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(payload)
+        });
       } catch (err) {
         console.error(err);
       }
@@ -214,7 +293,7 @@
         document.getElementById("bonificoSection").classList.remove("hidden");
         document.getElementById("ibanOwner").textContent = CONFIG.intestatario;
         document.getElementById("ibanAmount").textContent = d.totale + " €";
-        document.getElementById("ibanReason").textContent = `Panettone - ${d.nome}`;
+        document.getElementById("ibanReason").textContent = `Colomba - ${d.nome}`;
         document.getElementById("ibanCode").textContent = CONFIG.iban;
       }
     }
@@ -224,7 +303,7 @@
       alert("IBAN copiato!");
     }
 
-    renderProdotti();
+    caricaCatalogo();
   </script>
 </body>
 </html>
